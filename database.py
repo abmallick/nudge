@@ -43,13 +43,14 @@ def init_db() -> None:
                 item_name        TEXT PRIMARY KEY,
                 first_detected_at REAL,
                 last_seen_at      REAL,
-                notified_flag     INTEGER DEFAULT 0
+                notified_flag     INTEGER DEFAULT 0,
+                description       TEXT DEFAULT ''
             )
             """
         )
 
 
-def upsert_detection(item_name: str) -> None:
+def upsert_detection(item_name: str, description: str = "") -> None:
     """Mark *item_name* as detected right now.
 
     First call  → inserts with first_detected_at = last_seen_at = now.
@@ -60,11 +61,11 @@ def upsert_detection(item_name: str) -> None:
     with get_db() as conn:
         conn.execute(
             """
-            INSERT INTO state (item_name, first_detected_at, last_seen_at, notified_flag)
-            VALUES (?, ?, ?, 0)
+            INSERT INTO state (item_name, first_detected_at, last_seen_at, notified_flag, description)
+            VALUES (?, ?, ?, 0, ?)
             ON CONFLICT(item_name) DO UPDATE SET last_seen_at = excluded.last_seen_at
             """,
-            (item_name, now, now),
+            (item_name, now, now, description),
         )
 
 
@@ -74,6 +75,14 @@ def get_state(item_name: str) -> dict | None:
             "SELECT * FROM state WHERE item_name = ?", (item_name,)
         ).fetchone()
     return dict(row) if row else None
+
+
+def get_description(item_name: str) -> str | None:
+    """Return the stored description for *item_name*, or None if untracked."""
+    state = get_state(item_name)
+    if state is None:
+        return None
+    return state.get("description", "")
 
 
 def mark_notified(item_name: str) -> None:
