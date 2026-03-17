@@ -1,0 +1,27 @@
+# Secrets & credentials
+credentials.json
+token.json
+
+# Runtime database
+sentinel.db
+
+# Audio assets
+*.wav
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
